@@ -157,35 +157,148 @@ const year = document.querySelector("[data-year]");
 if (year) year.textContent = new Date().getFullYear();
 
 
+const onlyDigits = (value) => String(value || "").replace(/\D/g, "");
+
+const maskPhone = (value) => {
+  const digits = onlyDigits(value).slice(0, 11);
+  if (!digits) return "";
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+};
+
+const maskName = (value) =>
+  String(value || "")
+    .replace(/[^\p{L}\s'-]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .slice(0, 80);
+
+const maskCompany = (value) =>
+  String(value || "")
+    .replace(/[^\p{L}\p{N}\s.&'/-]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .slice(0, 80);
+
+const maskCity = (value) =>
+  String(value || "")
+    .replace(/[^\p{L}\s'-]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .slice(0, 60);
+
+const maskEmail = (value) => String(value || "").replace(/\s+/g, "").toLowerCase().slice(0, 120);
+
+const maskMessage = (value) => String(value || "").slice(0, 500);
+
+const applyMask = (field) => {
+  const mask = field.getAttribute("data-mask");
+  if (!mask) return;
+  const start = field.selectionStart;
+  const before = field.value;
+  if (mask === "phone") field.value = maskPhone(field.value);
+  if (mask === "name") field.value = maskName(field.value);
+  if (mask === "company") field.value = maskCompany(field.value);
+  if (mask === "city") field.value = maskCity(field.value);
+  if (mask === "email") field.value = maskEmail(field.value);
+  if (mask === "message") field.value = maskMessage(field.value);
+  if (typeof start === "number" && field.value.length >= before.length) {
+    try {
+      field.setSelectionRange(field.value.length, field.value.length);
+    } catch {
+      /* type=email não aceita seleção em alguns browsers */
+    }
+  }
+};
+
+const fieldError = (form, name, message) => {
+  const input = form.querySelector(`[name="${name}"]`);
+  const error = form.querySelector(`[data-error-for="${name}"]`);
+  input?.classList.toggle("is-invalid", Boolean(message));
+  if (error) error.textContent = message || "";
+};
+
+const validateLeadForm = (form) => {
+  const data = Object.fromEntries(new FormData(form));
+  const errors = {};
+  const name = maskName(data.name).trim();
+  const company = maskCompany(data.company).trim();
+  const phone = onlyDigits(data.phone);
+  const email = maskEmail(data.email);
+  const interest = String(data.interest || "").trim();
+  const city = maskCity(data.city).trim();
+  const state = String(data.state || "").trim().toUpperCase();
+  const message = maskMessage(data.message).trim();
+
+  if (name.length < 2) errors.name = "Informe o nome completo.";
+  if (company.length < 2) errors.company = "Informe a empresa.";
+  if (phone.length !== 10 && phone.length !== 11) errors.phone = "Use DDD e o número, no formato (19) 99999-9999.";
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) errors.email = "Informe um e-mail válido.";
+  if (!interest) errors.interest = "Selecione o interesse.";
+  if (city.length < 2) errors.city = "Informe a cidade.";
+  if (!state) errors.state = "Selecione a UF.";
+
+  ["name", "company", "phone", "email", "interest", "city", "state", "message"].forEach((field) => {
+    fieldError(form, field, errors[field] || "");
+  });
+
+  return {
+    ok: Object.keys(errors).length === 0,
+    values: { name, company, phone: maskPhone(phone), email, interest, city, state, message },
+  };
+};
+
 const leadStartedAt = Date.now();
 document.querySelectorAll("[data-lead-form]").forEach((form) => {
+  form.querySelectorAll("[data-mask]").forEach((field) => {
+    field.addEventListener("input", () => {
+      applyMask(field);
+      fieldError(form, field.name, "");
+    });
+    field.addEventListener("blur", () => applyMask(field));
+  });
+  form.querySelectorAll("select").forEach((field) => {
+    field.addEventListener("change", () => fieldError(form, field.name, ""));
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const status = form.querySelector("[data-form-status]");
     const data = Object.fromEntries(new FormData(form));
     if ((data.website || "").trim()) {
-      if (status) status.textContent = "Pedido recebido. A equipe da Somma retorna em breve.";
+      if (status) {
+        status.classList.remove("is-error");
+        status.classList.add("is-ok");
+        status.textContent = "Pedido recebido. A equipe da Somma retorna em breve.";
+      }
       form.reset();
+      return;
+    }
+    const check = validateLeadForm(form);
+    if (!check.ok) {
+      if (status) {
+        status.classList.add("is-error");
+        status.classList.remove("is-ok");
+        status.textContent = "Revise os campos destacados para enviar o pedido.";
+      }
+      form.querySelector(".is-invalid")?.focus();
       return;
     }
     const wait = 2500 - (Date.now() - leadStartedAt);
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     const answers = [
-      { fieldId: "name", value: String(data.name || "").trim() },
-      { fieldId: "company", value: String(data.company || "").trim() },
-      { fieldId: "phone", value: String(data.phone || "").trim() },
-      { fieldId: "email", value: String(data.email || "").trim() },
-      { fieldId: "interest", value: String(data.interest || "").trim() },
-      { fieldId: "city", value: String(data.city || "").trim() },
-      { fieldId: "state", value: String(data.state || "").trim().toUpperCase() },
-      { fieldId: "message", value: String(data.message || "").trim() },
+      { fieldId: "name", value: check.values.name },
+      { fieldId: "company", value: check.values.company },
+      { fieldId: "phone", value: check.values.phone },
+      { fieldId: "email", value: check.values.email },
+      { fieldId: "interest", value: check.values.interest },
+      { fieldId: "city", value: check.values.city },
+      { fieldId: "state", value: check.values.state },
+      { fieldId: "message", value: check.values.message },
     ];
-    const missing = answers.filter((item) => item.fieldId !== "message" && !item.value);
-    if (missing.length) {
-      if (status) status.textContent = "Preencha os campos obrigatórios para enviar o pedido.";
-      return;
+    if (status) {
+      status.classList.remove("is-error", "is-ok");
+      status.textContent = "Enviando...";
     }
-    if (status) status.textContent = "Enviando...";
     const submit = form.querySelector("button[type=submit]");
     if (submit) submit.disabled = true;
     try {
@@ -212,10 +325,21 @@ document.querySelectorAll("[data-lead-form]").forEach((form) => {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Não foi possível enviar. Tente novamente.");
-      if (status) status.textContent = "Pedido recebido. A equipe da Somma retorna em breve.";
+      if (status) {
+        status.classList.add("is-ok");
+        status.classList.remove("is-error");
+        status.textContent = "Pedido recebido. A equipe da Somma retorna em breve.";
+      }
       form.reset();
+      form.querySelectorAll(".field-error").forEach((node) => {
+        node.textContent = "";
+      });
     } catch (error) {
-      if (status) status.textContent = error instanceof Error ? error.message : "Não foi possível enviar. Tente novamente.";
+      if (status) {
+        status.classList.add("is-error");
+        status.classList.remove("is-ok");
+        status.textContent = error instanceof Error ? error.message : "Não foi possível enviar. Tente novamente.";
+      }
     } finally {
       if (submit) submit.disabled = false;
     }

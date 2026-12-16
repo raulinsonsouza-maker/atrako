@@ -165,10 +165,11 @@
 .detail-value h3 { margin: auto 0 .8rem; font-size: 1.7rem; font-weight: 500; }
 .detail-value p { margin: 0; color: var(--muted); }
 
-.detail-cta { padding: clamp(4.5rem, 8vw, 8rem) 0; background: var(--red); color: var(--white); }
+.detail-cta { padding: clamp(4.5rem, 8vw, 8rem) 0; background: #181818; color: var(--white); }
 .detail-cta-grid { display: grid; grid-template-columns: 1.3fr auto; gap: 3rem; align-items: end; }
 .detail-cta h2 { max-width: 900px; }
-.detail-cta .button { border-color: rgba(255,255,255,.6); }
+.detail-cta .button { background: var(--red); border-color: var(--red); color: var(--white); }
+.detail-cta .button:hover { background: var(--red-dark); color: var(--white); }
 
 .detail-footer { padding-top: 3.5rem; }
 .detail-footer .footer-top > a img { width: min(220px, 58%); }

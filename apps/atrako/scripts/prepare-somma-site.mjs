@@ -30,36 +30,90 @@ const UFS = [
   "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
 
-function leadFormHtml(idSuffix = "") {
+function leadFormHtml(idSuffix = "", selectedInterest = "") {
   const sid = idSuffix ? `-${idSuffix}` : "";
-  const interestOpts = INTERESTS.map((item) => `<option value="${item}">${item}</option>`).join("");
+  const interestOpts = INTERESTS.map((item) => {
+    const selected = item === selectedInterest ? " selected" : "";
+    return `<option value="${item}"${selected}>${item}</option>`;
+  }).join("");
   const ufOpts = UFS.map((uf) => `<option value="${uf}">${uf}</option>`).join("");
-  return `<form class="lead-form" data-lead-form novalidate>
+  return `<form class="lead-form" id="pedido" data-lead-form novalidate>
             <label class="sr-only" for="somma-website${sid}">Website</label>
             <input class="lead-honeypot" id="somma-website${sid}" name="website" type="text" tabindex="-1" autocomplete="off" />
             <div class="lead-grid">
-              <label>Nome<input name="name" type="text" autocomplete="name" required /></label>
-              <label>Empresa<input name="company" type="text" autocomplete="organization" required /></label>
-              <label>WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required /></label>
-              <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
-              <label>Interesse
+              <label>Nome
+                <input name="name" type="text" autocomplete="name" maxlength="80" placeholder="Seu nome completo" data-mask="name" required />
+                <span class="field-error" data-error-for="name"></span>
+              </label>
+              <label>Empresa
+                <input name="company" type="text" autocomplete="organization" maxlength="80" placeholder="Nome da empresa" data-mask="company" required />
+                <span class="field-error" data-error-for="company"></span>
+              </label>
+              <label>WhatsApp
+                <input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" placeholder="(19) 99999-9999" data-mask="phone" required />
+                <span class="field-error" data-error-for="phone"></span>
+              </label>
+              <label>E-mail
+                <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@empresa.com" data-mask="email" required />
+                <span class="field-error" data-error-for="email"></span>
+              </label>
+              <label class="lead-span">Interesse
                 <select name="interest" required>
-                  <option value="">Produto ou serviço</option>
+                  <option value="">Selecione o produto ou serviço</option>
                   ${interestOpts}
                 </select>
+                <span class="field-error" data-error-for="interest"></span>
               </label>
-              <label>Cidade<input name="city" type="text" autocomplete="address-level2" required /></label>
+              <label>Cidade
+                <input name="city" type="text" autocomplete="address-level2" maxlength="60" placeholder="Cidade da operação" data-mask="city" required />
+                <span class="field-error" data-error-for="city"></span>
+              </label>
               <label>UF
                 <select name="state" required>
-                  <option value="">UF</option>
+                  <option value="">Selecione a UF</option>
                   ${ufOpts}
                 </select>
+                <span class="field-error" data-error-for="state"></span>
               </label>
-              <label class="lead-span">Mensagem<textarea name="message" rows="3"></textarea></label>
+              <label class="lead-span">Mensagem
+                <textarea name="message" rows="4" maxlength="500" placeholder="Descreva o desafio, equipamento ou prazo, se quiser." data-mask="message"></textarea>
+                <span class="field-error" data-error-for="message"></span>
+              </label>
             </div>
             <button class="button button-primary" type="submit">Enviar pedido</button>
             <p class="form-status" aria-live="polite" data-form-status></p>
           </form>`;
+}
+
+function contactPanelHtml(includeLinkedin) {
+  const extra = includeLinkedin
+    ? `            <a class="contact-card" href="https://www.linkedin.com/company/somma-equipamentos/" target="_blank" rel="noreferrer">
+              <span class="contact-card-label">LinkedIn</span>
+              <strong>Somma Equipamentos</strong>
+              <span class="contact-card-help">Acompanhe a empresa</span>
+            </a>`
+    : `            <a class="contact-card" href="tel:+551921190448">
+              <span class="contact-card-label">Telefone</span>
+              <strong>+55 19 2119-0448</strong>
+              <span class="contact-card-help">Segunda a sexta, horário comercial</span>
+            </a>`;
+  return `          <aside class="contact-panel" data-reveal>
+            <p class="contact-panel-kicker">Canais diretos</p>
+            <h3>Fale com a equipe</h3>
+            <p class="contact-panel-copy">Atendimento técnico em horário comercial. Para registrar um pedido, use o formulário.</p>
+            <a class="contact-card" href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">
+              <span class="contact-card-label">WhatsApp</span>
+              <strong>+55 19 2119-0448</strong>
+              <span class="contact-card-help">Conversa direta com a Somma</span>
+            </a>
+            <a class="contact-card" href="mailto:contato@sommaequipamentos.com">
+              <span class="contact-card-label">E-mail</span>
+              <strong>contato@sommaequipamentos.com</strong>
+              <span class="contact-card-help">Retorno da equipe comercial</span>
+            </a>
+${extra}
+            <p class="contact-panel-note">O pedido pelo formulário entra no funil da equipe e recebe retorno técnico.</p>
+          </aside>`;
 }
 
 function rewriteHome(html) {
@@ -85,18 +139,14 @@ function rewriteInner(html) {
 
 function injectHomeForm(html) {
   const contactBlock = `      <section class="contact" id="contato">
-        <div class="contact-noise" aria-hidden="true"></div>
         <div class="container contact-grid">
           <div data-reveal>
             <p class="eyebrow light">Vamos conversar</p>
             <h2>Qual é o próximo desafio da sua operação?</h2>
+            <p class="contact-lead">Preencha o pedido com os dados da operação. A equipe da Somma retorna com o atendimento técnico.</p>
             ${leadFormHtml("home")}
           </div>
-          <div class="contact-actions" data-reveal>
-            <a href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">WhatsApp <strong>+55 19 2119-0448</strong></a>
-            <a href="mailto:contato@sommaequipamentos.com">E-mail <strong>contato@sommaequipamentos.com</strong></a>
-            <a href="https://www.linkedin.com/company/somma-equipamentos/" target="_blank" rel="noreferrer">LinkedIn <strong>Somma Equipamentos</strong></a>
-          </div>
+${contactPanelHtml(true)}
         </div>
       </section>`;
   let next = html.replace(
@@ -107,23 +157,24 @@ function injectHomeForm(html) {
     '<a href="#atuacao">Áreas de atuação</a>',
     '<a href="#atuacao">Áreas de atuação</a>\n          <a href="#contato">Contato</a>',
   );
+  next = next.replace(
+    /<a class="header-contact" href="https:\/\/api\.whatsapp\.com\/send\?phone=551921190448"[^>]*>[\s\S]*?<\/a>/,
+    '<a class="header-contact" href="#contato">Falar com a Somma</a>',
+  );
   return next;
 }
 
 function injectInnerForm(html, file) {
   const slug = file.replace(/\.html$/, "");
   const section = `      <section class="contact" id="contato">
-        <div class="contact-noise" aria-hidden="true"></div>
         <div class="container contact-grid">
           <div data-reveal>
             <p class="eyebrow light">Vamos conversar</p>
             <h2>Qual é o próximo desafio da sua operação?</h2>
+            <p class="contact-lead">Preencha o pedido com os dados da operação. A equipe da Somma retorna com o atendimento técnico.</p>
             ${leadFormHtml(slug)}
           </div>
-          <div class="contact-actions" data-reveal>
-            <a href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">WhatsApp <strong>+55 19 2119-0448</strong></a>
-            <a href="mailto:contato@sommaequipamentos.com">E-mail <strong>contato@sommaequipamentos.com</strong></a>
-          </div>
+${contactPanelHtml(false)}
         </div>
       </section>
 `;
@@ -138,6 +189,14 @@ function injectInnerForm(html, file) {
   next = next.replace(
     'href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">Solicitar atendimento</a>',
     'href="#contato">Solicitar atendimento</a>',
+  );
+  next = next.replace(
+    /<a class="header-contact" href="https:\/\/api\.whatsapp\.com\/send\?phone=551921190448"[^>]*>Falar com a Somma<\/a>/,
+    '<a class="header-contact" href="#contato">Falar com a Somma</a>',
+  );
+  next = next.replace(
+    /<a class="button button-ghost" href="https:\/\/api\.whatsapp\.com\/send\?phone=551921190448"[^>]*>Iniciar conversa<\/a>/,
+    '<a class="button" href="#contato">Enviar pedido</a>',
   );
   return next;
 }

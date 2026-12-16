@@ -205,10 +205,23 @@ h2 { margin-bottom: 0; font-size: clamp(2.6rem, 5.3vw, 5.6rem); font-weight: 500
 .industry-tab.is-active span { color: #ffd5d8; }
 .industry-tab:focus-visible { position: relative; z-index: 2; outline: 2px solid var(--ink); outline-offset: -4px; }
 
-.contact { position: relative; overflow: hidden; padding: clamp(5rem, 10vw, 9rem) 0; background: var(--red); color: var(--white); }
-.contact::before { content: "S"; position: absolute; right: -2vw; top: -34vw; color: rgba(255,255,255,.07); font-family: var(--font-display); font-size: min(74vw, 1100px); font-weight: 700; line-height: 1; }
-.contact-grid { position: relative; display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(3rem, 9vw, 10rem); }
-.contact h2 { max-width: 850px; }
+.contact { position: relative; overflow: hidden; padding: clamp(4.5rem, 8vw, 7.5rem) 0; background: #f1f1ec; color: var(--ink); }
+.contact::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--red); }
+.contact-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .78fr); gap: clamp(1.5rem, 4vw, 3.2rem); align-items: start; }
+.contact h2 { max-width: 14ch; color: var(--ink); }
+.contact .eyebrow.light { color: var(--red); }
+.contact-lead { max-width: 42rem; margin: 1.1rem 0 0; color: var(--muted); font-size: 1.02rem; line-height: 1.55; }
+.contact-panel { padding: 1.45rem 1.35rem 1.2rem; background: #181818; color: var(--white); }
+.contact-panel-kicker { margin: 0 0 .45rem; color: #ffb1b8; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.contact-panel h3 { margin: 0 0 .45rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; letter-spacing: -.03em; }
+.contact-panel-copy { margin: 0 0 .4rem; color: #c9c9c4; font-size: .92rem; line-height: 1.5; }
+.contact-card { display: grid; gap: .18rem; padding: 1rem 0; border-top: 1px solid rgba(255,255,255,.12); }
+.contact-card:first-of-type { margin-top: 1rem; }
+.contact-card-label { color: #b7b7b2; font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.contact-card strong { color: var(--white); font-family: var(--font-display); font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+.contact-card-help { color: #9d9d98; font-size: .78rem; }
+.contact-card:hover strong, .contact-card:focus-visible strong { color: #ffb1b8; }
+.contact-panel-note { margin: 1rem 0 0; color: #9d9d98; font-size: .78rem; line-height: 1.45; }
 .contact-actions { display: flex; flex-direction: column; justify-content: end; }
 .contact-actions a { padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,.35); color: rgba(255,255,255,.68); font-size: .8rem; }
 .contact-actions strong { display: block; color: var(--white); font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
@@ -398,8 +411,10 @@ h2 { margin-bottom: 0; font-size: clamp(2.6rem, 5.3vw, 5.6rem); font-weight: 500
   .industry-stage { min-height: 540px; }
 
   .contact-grid { gap: 3rem; }
-  .contact h2 { font-size: clamp(2.7rem, 11vw, 4.4rem); overflow-wrap: anywhere; }
+  .contact h2 { font-size: clamp(2.2rem, 10vw, 3.4rem); overflow-wrap: anywhere; }
   .contact-actions strong { font-size: 1rem; }
+  .lead-form { padding: 1.1rem; }
+  .lead-form .button { width: 100%; }
 
   .footer-top { gap: 3rem; }
   .footer-top > img, .footer-top > a img { width: min(180px, 58%); }
@@ -452,14 +467,22 @@ h2 { margin-bottom: 0; font-size: clamp(2.6rem, 5.3vw, 5.6rem); font-weight: 500
   [data-reveal] { opacity: 1; transform: none; }
 }
 
-.contact .lead-form { margin-top: 2.2rem; max-width: 640px; }
-.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1rem; }
-.lead-form label { display: flex; flex-direction: column; gap: .35rem; color: rgba(255,255,255,.72); font-size: .78rem; }
-.lead-form input, .lead-form select, .lead-form textarea { width: 100%; border: 0; border-bottom: 1px solid rgba(255,255,255,.35); background: transparent; color: var(--white); padding: .7rem 0; outline: none; font: inherit; }
-.lead-form select { appearance: none; }
+.contact .lead-form { margin-top: 1.6rem; padding: 1.35rem; background: var(--white); border: 1px solid var(--line); }
+.lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1rem; }
+.lead-form label { display: flex; flex-direction: column; gap: .4rem; color: #3a3b38; font-size: .78rem; font-weight: 600; }
+.lead-form input, .lead-form select, .lead-form textarea { width: 100%; min-height: 2.9rem; border: 1px solid #cfcfc8; border-radius: 2px; background: #f7f7f4; color: var(--ink); padding: .7rem .8rem; outline: none; font: inherit; }
+.lead-form textarea { min-height: 7rem; resize: vertical; }
+.lead-form input::placeholder, .lead-form textarea::placeholder { color: #8a8b87; }
+.lead-form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #5c5d59 50%), linear-gradient(135deg, #5c5d59 50%, transparent 50%); background-position: calc(100% - 16px) 1.2rem, calc(100% - 11px) 1.2rem; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 2rem; }
 .lead-form option { color: var(--ink); }
+.lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus { border-color: var(--red); background: var(--white); box-shadow: 0 0 0 3px rgba(186,0,17,.12); }
+.lead-form .is-invalid { border-color: var(--red); background: #fff7f7; }
+.lead-form .field-error { min-height: 1rem; color: var(--red); font-size: .72rem; font-weight: 500; }
 .lead-span { grid-column: 1 / -1; }
-.lead-form .button { margin-top: 1.3rem; }
+.lead-form .button { margin-top: 1.2rem; min-width: 12rem; }
+.lead-form .button:disabled { opacity: .7; cursor: wait; }
 .lead-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.contact .form-status { color: #f0d0d3; }
+.contact .form-status { min-height: 1.4rem; margin: .7rem 0 0; color: #4f504c; font-size: .84rem; }
+.contact .form-status.is-error { color: var(--red); }
+.contact .form-status.is-ok { color: #1f6b3a; }
 @media (max-width: 720px) { .lead-grid { grid-template-columns: 1fr; } }

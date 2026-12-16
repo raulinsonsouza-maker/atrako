@@ -24,7 +24,7 @@
           <a href="/somma/#atuacao">Áreas de atuação</a>
           <a href="#contato">Contato</a>
         </nav>
-        <a class="header-contact" href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">Falar com a Somma</a>
+        <a class="header-contact" href="#contato">Falar com a Somma</a>
       </div>
     </header>
 
@@ -78,49 +78,86 @@
           </ul>
         </div>
       </section>
-            <section class="contact" id="contato">
-        <div class="contact-noise" aria-hidden="true"></div>
+                  <section class="contact" id="contato">
         <div class="container contact-grid">
           <div data-reveal>
             <p class="eyebrow light">Vamos conversar</p>
             <h2>Qual é o próximo desafio da sua operação?</h2>
-            <form class="lead-form" data-lead-form novalidate>
+            <p class="contact-lead">Preencha o pedido com os dados da operação. A equipe da Somma retorna com o atendimento técnico.</p>
+            <form class="lead-form" id="pedido" data-lead-form novalidate>
             <label class="sr-only" for="somma-website-raspadores-e-limpadores">Website</label>
             <input class="lead-honeypot" id="somma-website-raspadores-e-limpadores" name="website" type="text" tabindex="-1" autocomplete="off" />
             <div class="lead-grid">
-              <label>Nome<input name="name" type="text" autocomplete="name" required /></label>
-              <label>Empresa<input name="company" type="text" autocomplete="organization" required /></label>
-              <label>WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required /></label>
-              <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
-              <label>Interesse
-                <select name="interest" required>
-                  <option value="">Produto ou serviço</option>
-                  <option value="Rolos">Rolos</option><option value="Mesas de impacto">Mesas de impacto</option><option value="Cavaletes">Cavaletes</option><option value="Alinhadores de correia">Alinhadores de correia</option><option value="Raspadores e limpadores">Raspadores e limpadores</option><option value="Tambores">Tambores</option><option value="Tubulações">Tubulações</option><option value="Bases auto-tensionadoras">Bases auto-tensionadoras</option><option value="Projetos e soluções especiais">Projetos e soluções especiais</option><option value="Linha ferroviária">Linha ferroviária</option><option value="Linha de fixadores">Linha de fixadores</option><option value="Revestimento e reforma">Revestimento e reforma</option><option value="Engenharia e simulação">Engenharia e simulação</option><option value="Outro">Outro</option>
-                </select>
+              <label>Nome
+                <input name="name" type="text" autocomplete="name" maxlength="80" placeholder="Seu nome completo" data-mask="name" required />
+                <span class="field-error" data-error-for="name"></span>
               </label>
-              <label>Cidade<input name="city" type="text" autocomplete="address-level2" required /></label>
+              <label>Empresa
+                <input name="company" type="text" autocomplete="organization" maxlength="80" placeholder="Nome da empresa" data-mask="company" required />
+                <span class="field-error" data-error-for="company"></span>
+              </label>
+              <label>WhatsApp
+                <input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" placeholder="(19) 99999-9999" data-mask="phone" required />
+                <span class="field-error" data-error-for="phone"></span>
+              </label>
+              <label>E-mail
+                <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@empresa.com" data-mask="email" required />
+                <span class="field-error" data-error-for="email"></span>
+              </label>
+              <label class="lead-span">Interesse
+                <select name="interest" required>
+                  <option value="">Selecione o produto ou serviço</option>
+                  <option value="Rolos">Rolos</option><option value="Mesas de impacto">Mesas de impacto</option><option value="Cavaletes">Cavaletes</option><option value="Alinhadores de correia">Alinhadores de correia</option><option value="Raspadores e limpadores" selected>Raspadores e limpadores</option><option value="Tambores">Tambores</option><option value="Tubulações">Tubulações</option><option value="Bases auto-tensionadoras">Bases auto-tensionadoras</option><option value="Projetos e soluções especiais">Projetos e soluções especiais</option><option value="Linha ferroviária">Linha ferroviária</option><option value="Linha de fixadores">Linha de fixadores</option><option value="Revestimento e reforma">Revestimento e reforma</option><option value="Engenharia e simulação">Engenharia e simulação</option><option value="Outro">Outro</option>
+                </select>
+                <span class="field-error" data-error-for="interest"></span>
+              </label>
+              <label>Cidade
+                <input name="city" type="text" autocomplete="address-level2" maxlength="60" placeholder="Cidade da operação" data-mask="city" required />
+                <span class="field-error" data-error-for="city"></span>
+              </label>
               <label>UF
                 <select name="state" required>
-                  <option value="">UF</option>
+                  <option value="">Selecione a UF</option>
                   <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
                 </select>
+                <span class="field-error" data-error-for="state"></span>
               </label>
-              <label class="lead-span">Mensagem<textarea name="message" rows="3"></textarea></label>
+              <label class="lead-span">Mensagem
+                <textarea name="message" rows="4" maxlength="500" placeholder="Descreva o desafio, equipamento ou prazo, se quiser." data-mask="message"></textarea>
+                <span class="field-error" data-error-for="message"></span>
+              </label>
             </div>
             <button class="button button-primary" type="submit">Enviar pedido</button>
             <p class="form-status" aria-live="polite" data-form-status></p>
           </form>
           </div>
-          <div class="contact-actions" data-reveal>
-            <a href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">WhatsApp <strong>+55 19 2119-0448</strong></a>
-            <a href="mailto:contato@sommaequipamentos.com">E-mail <strong>contato@sommaequipamentos.com</strong></a>
-          </div>
+          <aside class="contact-panel" data-reveal>
+            <p class="contact-panel-kicker">Canais diretos</p>
+            <h3>Fale com a equipe</h3>
+            <p class="contact-panel-copy">Atendimento técnico em horário comercial. Para registrar um pedido, use o formulário.</p>
+            <a class="contact-card" href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">
+              <span class="contact-card-label">WhatsApp</span>
+              <strong>+55 19 2119-0448</strong>
+              <span class="contact-card-help">Conversa direta com a Somma</span>
+            </a>
+            <a class="contact-card" href="mailto:contato@sommaequipamentos.com">
+              <span class="contact-card-label">E-mail</span>
+              <strong>contato@sommaequipamentos.com</strong>
+              <span class="contact-card-help">Retorno da equipe comercial</span>
+            </a>
+            <a class="contact-card" href="tel:+551921190448">
+              <span class="contact-card-label">Telefone</span>
+              <strong>+55 19 2119-0448</strong>
+              <span class="contact-card-help">Segunda a sexta, horário comercial</span>
+            </a>
+            <p class="contact-panel-note">O pedido pelo formulário entra no funil da equipe e recebe retorno técnico.</p>
+          </aside>
         </div>
       </section>
       <section class="detail-cta">
         <div class="container detail-cta-grid">
           <div data-reveal><p class="eyebrow light">Fale com a Somma</p><h2>Vamos encontrar a solução certa para sua operação.</h2></div>
-          <a class="button button-ghost" href="https://api.whatsapp.com/send?phone=551921190448" target="_blank" rel="noreferrer">Iniciar conversa</a>
+          <a class="button" href="#contato">Enviar pedido</a>
         </div>
       </section>
     </main>

@@ -20,6 +20,13 @@ export const LP_PATH_AREAS: LpPathArea[] = [
     logoOnDark: "/lp/vilaris/assets/vilaris-logo-branco.png",
     icon: "/lp/vilaris/assets/favicon.svg",
   },
+  {
+    prefix: "/somma/crm",
+    workspaceSlug: "somma",
+    name: "Somma Equipamentos",
+    logoOnDark: "/lp/somma/assets/images/logo-somma-white.png",
+    icon: "/lp/somma/assets/images/favicon.png",
+  },
 ];
 
 export function matchLpPathArea(pathname: string | null | undefined): LpPathArea | null {

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppTopBar } from "@/components/layout/AppTopBar";
 import { LpHostProvider, resolveLpBrand, type LpHostBrand } from "@/components/layout/LpHostContext";
+import { matchLpPathArea } from "@/lib/lp-path-areas";
 
 const OpenAppMenuContext = createContext<() => void>(() => {});
 
@@ -17,8 +18,7 @@ export function AppShell({ children, lpBrand = null }: { children: React.ReactNo
   const pathname = usePathname();
   const effectiveBrand = resolveLpBrand(lpBrand, pathname);
   const lpHost = effectiveBrand !== null;
-  const pathArea =
-    pathname === "/vilaris/crm" || pathname.startsWith("/vilaris/crm/");
+  const pathArea = Boolean(matchLpPathArea(pathname));
   const [mobileOpen, setMobileOpen] = useState(false);
   const openMenu = useCallback(() => setMobileOpen(true), []);
   /** Páginas públicas / autenticação / área LP — sem sidebar do app. */
@@ -40,6 +40,9 @@ export function AppShell({ children, lpBrand = null }: { children: React.ReactNo
     pathname.startsWith("/f/") ||
     pathname === "/vilaris" ||
     pathname === "/vilaris/" ||
+    pathname === "/somma" ||
+    pathname === "/somma/" ||
+    pathname.startsWith("/somma/") ||
     pathname.startsWith("/u/") ||
     pathname.startsWith("/relatorio/") ||
     /** Studio LP full-bleed (estilo GreatPages) */

@@ -98,9 +98,12 @@ function SignInForm() {
   const isVilaris =
     (lpBrand ?? "").toLowerCase() === "vilaris" ||
     (lpLogo ?? "").includes("/lp/vilaris/");
+  const isSomma =
+    (lpBrand ?? "").toLowerCase().includes("somma") ||
+    (lpLogo ?? "").includes("/lp/somma/");
   const branded = areaEntry
     ? {
-        className: `food-sign atd-sign${isVilaris ? " atd-sign-vilaris" : ""}`,
+        className: `food-sign atd-sign${isVilaris ? " atd-sign-vilaris" : ""}${isSomma ? " atd-sign-somma" : ""}`,
         brand: lpBrand ?? "Atendimento",
         kicker: "Área de atendimento",
         title: "Leads, conversas e o funil da equipe.",

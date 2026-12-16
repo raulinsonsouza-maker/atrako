@@ -14,6 +14,7 @@ import {
   LP_DOMAINS,
   REGICENTER_QUALIFY_FORM_PATH,
 } from "@/lib/lp-domains";
+import { LP_PATH_AREAS } from "@/lib/lp-path-areas";
 
 const PUBLIC_PREFIXES = [
   "/sign-in",
@@ -51,26 +52,33 @@ const PUBLIC_PREFIXES = [
 
 function isPublicPath(pathname: string): boolean {
   if (pathname === "/") return true;
-  // LP pública; painel /vilaris/crm exige sessão (igual Regicenter em /crm no host LP).
+  // LP pública; painel /{slug}/crm exige sessão (igual Regicenter em /crm no host LP).
   if (pathname === "/vilaris" || pathname === "/vilaris/") return true;
   if (pathname === "/vilaris/consultoria" || pathname.startsWith("/vilaris/consultoria/")) return true;
   if (pathname === "/vilaris/crm" || pathname.startsWith("/vilaris/crm/")) return false;
+  if (pathname === "/somma" || pathname === "/somma/" || pathname.startsWith("/somma/")) {
+    if (pathname === "/somma/crm" || pathname.startsWith("/somma/crm/")) return false;
+    return true;
+  }
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p));
 }
 
 /**
- * Painel Vilaris (padrão inside sales = Regicenter):
- * /vilaris/crm → /atendimento (mesmo alvo de lp.regicenter.com/crm).
+ * Painel inside sales no host do Atrako:
+ * /vilaris/crm e /somma/crm → /atendimento (mesmo alvo de lp.regicenter.com/crm).
  */
-function rewriteVilarisCrm(request: NextRequest): NextResponse | null {
+function rewritePathAreaCrm(request: NextRequest): NextResponse | null {
   const { pathname } = request.nextUrl;
-  if (pathname !== "/vilaris/crm" && !pathname.startsWith("/vilaris/crm/")) return null;
+  const area = LP_PATH_AREAS.find(
+    (item) => pathname === item.prefix || pathname.startsWith(`${item.prefix}/`),
+  );
+  if (!area) return null;
   if (process.env.ATRAKO_DEV_OPEN_ACCESS !== "1" && !hasSessionCookie(request)) {
     const signIn = new URL("/sign-in", request.url);
     signIn.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(signIn);
   }
-  const rest = pathname.slice("/vilaris/crm".length);
+  const rest = pathname.slice(area.prefix.length);
   const target = request.nextUrl.clone();
   target.pathname = `${LP_AREA_TARGET}${rest || ""}`;
   const res = NextResponse.rewrite(target);
@@ -205,8 +213,8 @@ function noindex(res: NextResponse) {
 function authGate(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const vilarisCrm = rewriteVilarisCrm(request);
-  if (vilarisCrm) return noindex(vilarisCrm);
+  const pathAreaCrm = rewritePathAreaCrm(request);
+  if (pathAreaCrm) return noindex(pathAreaCrm);
 
   if (pathname === "/social" || pathname.startsWith("/social/")) {
     const inbox = pathname.startsWith("/social/inbox") || pathname.startsWith("/social/contacts");

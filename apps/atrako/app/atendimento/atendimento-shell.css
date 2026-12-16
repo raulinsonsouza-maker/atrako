@@ -19,6 +19,16 @@
   }
 }
 
+/* Somma CRM — vermelho da marca + logo claro */
+.food-sign.atd-sign-somma {
+  --food-red: #ba0011;
+}
+
+.food-sign.atd-sign-somma .food-sign-logo {
+  height: 56px;
+  max-width: 280px;
+}
+
 .atd-shell {
   height: 100dvh;
   display: flex;
